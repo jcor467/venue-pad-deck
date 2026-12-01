@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Venue Live: two stage-light beams meet in a V on the stage; the red dot means "live". -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#231d4a"/><stop offset="1" stop-color="#0a0b14"/>
+    </linearGradient>
+    <linearGradient id="beamL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="beamR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <radialGradient id="stage" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <ellipse cx="512" cy="800" rx="330" ry="70" fill="url(#stage)"/>
+  <path d="M300 290 L512 750" stroke="url(#beamL)" stroke-width="124" stroke-linecap="round" fill="none"/>
+  <path d="M724 290 L512 750" stroke="url(#beamR)" stroke-width="124" stroke-linecap="round" fill="none" opacity=".92"/>
+  <circle cx="842" cy="188" r="74" fill="none" stroke="#ff3b5c" stroke-opacity=".35" stroke-width="16"/>
+  <circle cx="842" cy="188" r="46" fill="#ff3b5c"/>
+</svg>

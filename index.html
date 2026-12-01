@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Venue Pad Deck</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201024%201024%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23231d4a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a0b14%22/%3E%20%3C/linearGradient%3E%20%3ClinearGradient%20id%3D%22beamL%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a78bfa%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ec4899%22/%3E%20%3C/linearGradient%3E%20%3ClinearGradient%20id%3D%22beamR%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2322d3ee%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236366f1%22/%3E%20%3C/linearGradient%3E%20%3CradialGradient%20id%3D%22stage%22%20cx%3D%22.5%22%20cy%3D%22.5%22%20r%3D%22.5%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%22.35%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22/%3E%20%3C/radialGradient%3E%20%3C/defs%3E%20%3Crect%20width%3D%221024%22%20height%3D%221024%22%20rx%3D%22228%22%20fill%3D%22url%28%23bg%29%22/%3E%20%3Cellipse%20cx%3D%22512%22%20cy%3D%22800%22%20rx%3D%22330%22%20ry%3D%2270%22%20fill%3D%22url%28%23stage%29%22/%3E%20%3Cpath%20d%3D%22M300%20290%20L512%20750%22%20stroke%3D%22url%28%23beamL%29%22%20stroke-width%3D%22124%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%20%3Cpath%20d%3D%22M724%20290%20L512%20750%22%20stroke%3D%22url%28%23beamR%29%22%20stroke-width%3D%22124%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%22.92%22/%3E%20%3Ccircle%20cx%3D%22842%22%20cy%3D%22188%22%20r%3D%2274%22%20fill%3D%22none%22%20stroke%3D%22%23ff3b5c%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%2216%22/%3E%20%3Ccircle%20cx%3D%22842%22%20cy%3D%22188%22%20r%3D%2246%22%20fill%3D%22%23ff3b5c%22/%3E%20%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Pad Deck">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>body{margin:0}</style>
+</head>
+<body>
+<style>
+/* Layout: a stream-deck housing that fills the screen — slim top bar, a grid of 12 key caps, one wide stop bar. Single dark look by choice (stage use). */
+:root {
+  color-scheme: dark;
+  --housing: #121316;
+  --housing-edge: #1c1e23;
+  --cap: #191b20;
+  --cap-hi: #23262d;
+  --ink: #eceef2;
+  --ink-dim: #8b909b;
+  --ink-faint: #555a65;
+  --stop: #ff5a4e;
+  --font-key: "Sora", "Avenir Next", system-ui, sans-serif;
+  --font-ui: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gap: clamp(10px, 1.6vw, 18px);
+}
+html, body { height: 100%; }
+body {
+  background: var(--housing);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+.deck {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex; flex-direction: column; gap: var(--gap);
+  padding-block: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- top bar ---------- */
+.bar {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  min-height: 48px;
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+.brand .logo { width: 44px; height: 44px; flex: none; }
+.brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand b { font-family: var(--font-key); font-weight: 800; font-size: 18px; letter-spacing: .02em; }
+.brand span { font-size: 11px; color: var(--ink-dim); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctl { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--ink-dim); letter-spacing: .1em; text-transform: uppercase; }
+.ctl output { color: var(--ink); min-width: 3.2em; font-variant-numeric: tabular-nums; }
+input[type=range] { width: clamp(90px, 14vw, 170px); accent-color: var(--ink); }
+.btn {
+  font: 700 12px/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink); background: var(--cap-hi); border: 1px solid #30343c;
+  padding: 12px 16px; border-radius: 10px; cursor: pointer;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible, .key:focus-visible, .stop:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- key grid ---------- */
+.grid {
+  flex: 1; min-height: 0;
+  display: grid; gap: var(--gap);
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+@media (orientation: portrait) {
+  .grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+}
+.key {
+  --c: #888;
+  position: relative; min-width: 0; min-height: 0;
+  border: 0; border-radius: clamp(14px, 2.2vw, 24px); cursor: pointer;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--c) 16%, transparent), transparent 70%),
+    var(--cap);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--c) 55%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 6px 0 #0a0b0d, 0 8px 18px rgba(0,0,0,.45);
+  color: var(--c);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2em;
+  transition: transform .08s, background-color .3s, box-shadow .3s, color .3s;
+}
+.key:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--c) 55%, transparent), 0 3px 0 #0a0b0d, 0 4px 10px rgba(0,0,0,.4); }
+.key .note { font: 800 clamp(40px, 8.5vmin, 96px)/1 var(--font-key); letter-spacing: -.02em; }
+.key .alt  { font: 500 clamp(12px, 2vmin, 18px)/1 var(--font-ui); letter-spacing: .08em; opacity: .7; min-height: 1em; }
+.key .tag {
+  position: absolute; left: 0; right: 0; bottom: 12%;
+  font: 700 clamp(10px, 1.5vmin, 13px)/1 var(--font-ui); letter-spacing: .2em; text-transform: uppercase;
+  opacity: 0; transition: opacity .3s;
+}
+.key.empty { opacity: .38; }
+.key.playing {
+  background: var(--c);
+  color: #101114;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--c) 70%, white),
+    0 6px 0 color-mix(in oklab, var(--c) 35%, black),
+    0 0 42px color-mix(in oklab, var(--c) 55%, transparent);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.key.playing .tag { opacity: .75; }
+.key.fading { background: color-mix(in oklab, var(--c) 30%, var(--cap)); color: var(--ink); }
+.key.fading .tag { opacity: .8; }
+@keyframes breathe {
+  50% { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--c) 70%, white), 0 6px 0 color-mix(in oklab, var(--c) 35%, black), 0 0 70px color-mix(in oklab, var(--c) 75%, transparent); }
+}
+
+/* ---------- stop bar ---------- */
+.stop {
+  height: clamp(64px, 11vmin, 96px); flex: none;
+  border: 0; border-radius: clamp(14px, 2.2vw, 24px); cursor: pointer;
+  background: var(--cap); color: var(--ink-faint);
+  box-shadow: inset 0 0 0 2px #2a2d34, 0 6px 0 #0a0b0d;
+  font: 800 clamp(18px, 3vmin, 26px)/1 var(--font-key); letter-spacing: .18em; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: center; gap: .8em;
+  transition: color .3s, box-shadow .3s, background-color .3s;
+}
+.stop small { font: 500 12px/1 var(--font-ui); letter-spacing: .1em; text-transform: none; opacity: .8; }
+.stop.live { color: var(--stop); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--stop) 60%, transparent), 0 6px 0 #0a0b0d; }
+.stop.live:active { transform: translateY(3px); }
+.stop .sq { width: .8em; height: .8em; border-radius: 3px; background: currentColor; }
+
+.key .load {
+  position: absolute; left: 18%; right: 18%; bottom: 14%; height: 4px; border-radius: 2px;
+  background: color-mix(in oklab, var(--c) 18%, transparent); overflow: hidden;
+}
+.key .load i { display: block; height: 100%; width: 0; background: var(--c); transition: width .2s; }
+.key:not(.empty) .load { display: none; }
+
+/* ---------- notice ---------- */
+.notice {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  max-width: min(560px, calc(100% - 32px)); box-sizing: border-box;
+  background: #262930; color: var(--ink); border: 1px solid #3a3e47; border-radius: 12px;
+  padding: 12px 16px; font-size: 13px; line-height: 1.45; text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 5;
+}
+.splash {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px);
+  background: radial-gradient(70% 60% at 50% 40%, #1d1a3a, var(--housing) 70%);
+  transition: opacity .6s ease, visibility .6s;
+  cursor: pointer;
+}
+.splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash img { width: min(34vmin, 220px); height: auto; filter: drop-shadow(0 12px 40px rgba(124, 92, 255, .35)); animation: rise .8s ease-out both; }
+.splash b { font: 800 clamp(26px, 5vmin, 44px)/1.1 var(--font-key); letter-spacing: .01em; text-align: center; }
+.splash-bar { width: min(260px, 70vw); height: 4px; border-radius: 2px; background: #2a2d34; overflow: hidden; }
+.splash-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a78bfa, #22d3ee); transition: width .3s; }
+.splash span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .splash img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .key.playing { animation: none; } .key, .stop { transition: none; } }
+</style>
+
+<div class="deck">
+  <header class="bar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs>
+          <linearGradient id="vl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#231d4a"/><stop offset="1" stop-color="#0a0b14"/></linearGradient>
+          <linearGradient id="vl-beamL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+          <linearGradient id="vl-beamR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+          <radialGradient id="vl-stage" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="1024" height="1024" rx="228" fill="url(#vl-bg)"/>
+        <ellipse cx="512" cy="800" rx="330" ry="70" fill="url(#vl-stage)"/>
+        <path d="M300 290 L512 750" stroke="url(#vl-beamL)" stroke-width="124" stroke-linecap="round" fill="none"/>
+        <path d="M724 290 L512 750" stroke="url(#vl-beamR)" stroke-width="124" stroke-linecap="round" fill="none" opacity=".92"/>
+        <circle cx="842" cy="188" r="74" fill="none" stroke="#ff3b5c" stroke-opacity=".35" stroke-width="16"/>
+        <circle cx="842" cy="188" r="46" fill="#ff3b5c"/>
+      </svg>
+      <div class="brand-text">
+      <b>Venue Pad Deck</b>
+      <span id="pack"></span>
+      </div>
+    </div>
+    <label class="ctl" for="fade">Fade <input id="fade" type="range" min="1" max="15" step="0.5" value="5"><output id="fadeOut">5s</output></label>
+    <label class="ctl" for="vol">Vol <input id="vol" type="range" min="0" max="1" step="0.01" value="0.9"><output id="volOut">90%</output></label>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <button class="stop" id="stop" type="button"><span class="sq"></span>Stop <small id="stopHint"></small></button>
+</div>
+<div class="splash" id="splash" role="button" tabindex="0" aria-label="Close the startup screen">
+  <img id="splashLogo" alt="">
+  <b>Venue Pad Deck</b>
+  <div class="splash-bar"><i id="splashFill"></i></div>
+  <span id="splashText">Loading pads…</span>
+</div>
+<div class="notice" id="notice" hidden></div>
+
+<script>
+(() => {
+  // Chromatic order, each key with its own hue around the wheel.
+  const KEYS = [
+    ["C",  ""],   ["C#", "D♭"], ["D",  ""],   ["D#", "E♭"],
+    ["E",  ""],   ["F",  ""],   ["F#", "G♭"], ["G",  ""],
+    ["G#", "A♭"], ["A",  ""],   ["A#", "B♭"], ["B",  ""],
+  ];
+  const FLAT_TO_SHARP = { DB: "C#", EB: "D#", GB: "F#", AB: "G#", BB: "A#", CB: "B", FB: "E" };
+  const FADE_IN = 1.5;          // seconds, gentle swell on start
+
+  const $ = (id) => document.getElementById(id);
+  const grid = $("grid"), stopBtn = $("stop"), stopHint = $("stopHint");
+  const fadeIn = $("fade"), volIn = $("vol");
+
+  let ctx = null, master = null;
+  let current = null;            // pad that is playing (not fading)
+  const pads = new Map();        // key -> pad
+  let wakeLock = null;
+
+  // ---------- settings (per-device convenience) ----------
+  try {
+    const s = JSON.parse(localStorage.getItem("pad-deck-settings") || "{}");
+    if (s.fade) fadeIn.value = s.fade;
+    if (s.vol != null) volIn.value = s.vol;
+  } catch {}
+  const saveSettings = () => { try { localStorage.setItem("pad-deck-settings", JSON.stringify({ fade: fadeIn.value, vol: volIn.value })); } catch {} };
+  const fadeSec = () => parseFloat(fadeIn.value);
+  const syncLabels = () => {
+    $("fadeOut").textContent = fadeSec() + "s";
+    $("volOut").textContent = Math.round(volIn.value * 100) + "%";
+  };
+  fadeIn.addEventListener("input", () => { syncLabels(); saveSettings(); });
+  volIn.addEventListener("input", () => {
+    syncLabels(); saveSettings();
+    if (master) master.gain.setTargetAtTime(parseFloat(volIn.value), ctx.currentTime, 0.05);
+    pads.forEach((p) => { if (p.volMode && p.audio) p.audio.volume = Math.max(0, Math.min(1, (p.level || 0) * parseFloat(volIn.value))); });
+  });
+  syncLabels();
+
+  // ---------- build keys ----------
+  KEYS.forEach(([k, alt], i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "key empty";
+    b.style.setProperty("--c", `oklch(0.78 0.15 ${(i * 30 + 20) % 360})`);
+    b.innerHTML = `<span class="note">${k.replace("#", "♯")}</span><span class="alt">${alt}</span><span class="tag"></span><span class="load"><i></i></span>`;
+    b.setAttribute("aria-label", `Pad in ${k}`);
+    b.addEventListener("click", () => onKey(k));
+    grid.appendChild(b);
+    pads.set(k, { key: k, el: b, blob: null, url: null, audio: null, gain: null, fade: null, timer: null, state: "idle" });
+  });
+
+  // ---------- audio ----------
+  function ensureAudio() {
+    if (!ctx) {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = parseFloat(volIn.value);
+      master.connect(ctx.destination);
+    }
+    if (ctx.state !== "running") ctx.resume();
+  }
+
+  function wire(p) {
+    if (p.audio) return;
+    const a = new Audio();
+    a.src = p.url;
+    a.loop = true;
+    a.preload = "auto";
+    a.playsInline = true;
+    p.audio = a;
+    if (p.streamed) {
+      // Played straight from a file or server: fade with the element's own volume.
+      p.volMode = true; p.level = 0; a.volume = 0;
+      return;
+    }
+    const src = ctx.createMediaElementSource(a);
+    p.gain = ctx.createGain();
+    p.gain.gain.value = 0;
+    src.connect(p.gain).connect(master);
+  }
+
+  // Smooth cosine curve, scheduled as short linear segments so it can be
+  // interrupted cleanly at any point (re-tap during a fade, switch keys).
+  const shape = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+  function gainNow(p) {
+    const f = p.fade;
+    if (!f) return p.volMode ? p.level || 0 : p.gain ? p.gain.gain.value : 0;
+    const t = Math.min(1, Math.max(0, (ctx.currentTime - f.start) / f.dur));
+    return f.from + (f.to - f.from) * shape(t);
+  }
+  const vol = () => parseFloat(volIn.value);
+  function rampTo(p, to, dur) {
+    if (p.volMode) {
+      const from = gainNow(p);
+      p.fade = { start: ctx.currentTime, dur, from, to };
+      clearInterval(p.iv);
+      p.iv = setInterval(() => {
+        p.level = gainNow(p);
+        p.audio.volume = Math.max(0, Math.min(1, p.level * vol()));
+        if (ctx.currentTime - p.fade.start >= dur) clearInterval(p.iv);
+      }, 30);
+      return;
+    }
+    const g = p.gain.gain, now = ctx.currentTime, from = gainNow(p);
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(from, now);
+    const steps = 24;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      g.linearRampToValueAtTime(from + (to - from) * shape(t), now + dur * t);
+    }
+    p.fade = { start: now, dur, from, to };
+  }
+
+  function play(p) {
+    ensureAudio();
+    wire(p);
+    clearTimeout(p.timer);
+    if (p.state === "idle") { try { p.audio.currentTime = 0; } catch {} }
+    const pr = p.audio.play();
+    if (pr && pr.catch) pr.catch((e) => toast("Couldn't play that pad: " + e.message));
+    rampTo(p, 1, p.state === "fading" ? Math.min(FADE_IN, 1) : FADE_IN);
+    setState(p, "playing");
+    current = p;
+    keepAwake(true);
+  }
+
+  function fadeOut(p, seconds = fadeSec()) {
+    if (!p || !p.audio || p.state === "idle") return;
+    rampTo(p, 0, seconds);
+    setState(p, "fading");
+    clearTimeout(p.timer);
+    p.timer = setTimeout(() => {
+      p.audio.pause();
+      p.fade = null;
+      if (p.volMode) { clearInterval(p.iv); p.level = 0; p.audio.volume = 0; }
+      else {
+        p.gain.gain.cancelScheduledValues(ctx.currentTime);
+        p.gain.gain.setValueAtTime(0, ctx.currentTime);
+      }
+      setState(p, "idle");
+      refresh();
+    }, seconds * 1000 + 80);
+    if (current === p) current = null;
+  }
+
+  function onKey(k) {
+    const p = pads.get(k);
+    if (!p.blob) { toast(p.failed ? `The ${k.replace("#", "♯")} pad didn't load. Reload the page to try again.` : `The ${k.replace("#", "♯")} pad is still loading.`); return; }
+    if (p.state === "playing") { fadeOut(p); refresh(); return; }
+    // Switching keys: the old pad fades out while the new one swells in.
+    if (current && current !== p) fadeOut(current);
+    play(p);
+    refresh();
+  }
+
+  stopBtn.addEventListener("click", () => {
+    const active = [...pads.values()].filter((p) => p.state !== "idle");
+    if (!active.length) return;
+    if (active.every((p) => p.state === "fading")) {
+      active.forEach((p) => fadeOut(p, 0.25));  // second tap: stop now
+    } else {
+      active.forEach((p) => fadeOut(p));
+    }
+    refresh();
+  });
+
+  function setState(p, s) {
+    p.state = s;
+    p.el.classList.toggle("playing", s === "playing");
+    p.el.classList.toggle("fading", s === "fading");
+    p.el.querySelector(".tag").textContent = s === "playing" ? "Looping" : s === "fading" ? "Fading" : "";
+  }
+
+  function refresh() {
+    const active = [...pads.values()].filter((p) => p.state !== "idle");
+    stopBtn.classList.toggle("live", active.length > 0);
+    stopHint.textContent = active.length && active.every((p) => p.state === "fading") ? "tap again to stop now" : "";
+    if (!active.length) keepAwake(false);
+  }
+
+  async function keepAwake(on) {
+    try {
+      if (on && !wakeLock && navigator.wakeLock) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && current) keepAwake(true);
+  });
+
+  // ---------- loading files ----------
+  function keyFromName(name) {
+    const m = name.match(/^\s*([A-Ga-g])\s*([#♯b♭])?(?=[\s_\-.]|maj|$)/);
+    if (!m) return null;
+    let k = m[1].toUpperCase();
+    const acc = m[2];
+    if (acc === "#" || acc === "♯") k += "#";
+    else if (acc === "b" || acc === "♭") k = FLAT_TO_SHARP[k + "B"] || k;
+    return pads.has(k) ? k : null;
+  }
+  const packName = (name) => name.replace(/\.[^.]+$/, "").replace(/^\s*[A-G][#♯b♭]?\s*[-–_]\s*/i, "").replace(/\s*[-–]\s*/g, " · ");
+
+  function assign(k, blob, name, directUrl) {
+    const p = pads.get(k);
+    if (p.state !== "idle") fadeOut(p, 0.3);
+    if (p.url && p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
+    p.blob = blob || true; p.name = name;
+    p.url = directUrl || URL.createObjectURL(blob);
+    p.audio = null; p.gain = null; p.fade = null;  // rewire on next play
+    p.el.classList.remove("empty");
+  }
+
+  const splash = $("splash");
+  const iconLink = document.querySelector('link[rel="icon"]');
+  if (iconLink) $("splashLogo").src = iconLink.href;
+  const hideSplash = () => splash.classList.add("gone");
+  splash.addEventListener("click", hideSplash);
+  splash.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") hideSplash(); });
+  function updatePack() {
+    const loaded = [...pads.values()].filter((p) => p.blob).length;
+    const settled = [...pads.values()].filter((p) => p.blob || p.failed).length;
+    $("splashFill").style.width = (settled / pads.size) * 100 + "%";
+    $("splashText").textContent = `Loading pads… ${loaded} of ${pads.size}`;
+    $("pack").textContent = loaded === pads.size ? "" : `Loading pads… ${loaded} of ${pads.size}`;
+  }
+
+  // ---------- built-in pads: downloaded once per open, then played from memory ----------
+  const FILE = (k) => "pads/" + k.replace("#", "s") + ".mp4";
+  async function loadPad(p) {
+    const bar = p.el.querySelector(".load i");
+    try {
+      const r = await fetch(FILE(p.key));
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const total = +r.headers.get("content-length") || 0;
+      let blob;
+      if (r.body && r.body.getReader) {
+        const reader = r.body.getReader(), chunks = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value); got += value.length;
+          bar.style.width = (total ? Math.min(100, (got / total) * 100) : Math.min(90, got / 150000)) + "%";
+        }
+        blob = new Blob(chunks, { type: "audio/mp4" });
+      } else {
+        blob = new Blob([await r.arrayBuffer()], { type: "audio/mp4" });
+      }
+      p.failed = false;
+      assign(p.key, blob, p.key);
+      // Save to the device on the first visit so it opens instantly and offline next time.
+      if (window.caches && !r.headers.has("x-from-cache")) {
+        caches.open("pad-deck-pads-v1").then((c) => c.put(new URL(FILE(p.key), location.href).href,
+          new Response(blob, { headers: { "Content-Type": "audio/mp4", "Content-Length": String(blob.size), "x-from-cache": "1" } }))).catch(() => {});
+      }
+    } catch (e) {
+      // Download failed: try playing the file straight from the server instead.
+      const ok = await probeStream(FILE(p.key));
+      if (ok) {
+        p.failed = false; p.streamed = true;
+        assign(p.key, null, p.key, FILE(p.key));
+      } else {
+        p.failed = true;
+        p.error = (e && e.message) || String(e);
+        bar.style.width = "100%"; bar.style.background = "var(--stop)";
+      }
+    }
+    updatePack();
+  }
+  function probeStream(url) {
+    return new Promise((res) => {
+      const a = new Audio();
+      const done = (v) => { clearTimeout(t); a.removeAttribute("src"); a.load(); res(v); };
+      const t = setTimeout(() => done(false), 15000);
+      a.preload = "metadata";
+      a.addEventListener("loadedmetadata", () => done(true), { once: true });
+      a.addEventListener("error", () => done(false), { once: true });
+      a.src = url;
+    });
+  }
+  async function loadAll() {
+    const list = [...pads.values()];
+    let i = 0;
+    const worker = async () => { while (i < list.length) await loadPad(list[i++]); };
+    await Promise.all([worker(), worker(), worker()]);
+    const failed = list.filter((p) => p.failed).length;
+    $("splashText").textContent = failed ? "Some pads didn't load" : "Ready";
+    setTimeout(hideSplash, failed ? 300 : 700);
+    if (failed) {
+      const err = list.find((p) => p.failed).error;
+      toast(`${failed} pad${failed > 1 ? "s" : ""} didn't download. Reload the page to try again. (Error: ${err})`, 15000);
+    }
+  }
+
+  // ---------- notice ----------
+  let toastTimer;
+  function toast(text, ms = 4000) {
+    const n = $("notice");
+    n.textContent = text; n.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { n.hidden = true; }, ms);
+  }
+
+  updatePack();
+  loadAll();
+})();
+</script>
+<script>
+// Keep the app and pads on this device so it opens fast and works offline.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
