@@ -368,16 +368,19 @@ input[type=range] { width: clamp(90px, 14vw, 170px); accent-color: var(--ink); }
     refresh();
   }
 
-  stopBtn.addEventListener("click", () => {
+  // One tap stops everything: every pad fades out over the Fade time and ends.
+  // Fires on touch-down so a quick or slightly moving tap on an iPad still counts.
+  function stopAll() {
     const active = [...pads.values()].filter((p) => p.state !== "idle");
     if (!active.length) return;
-    if (active.every((p) => p.state === "fading")) {
-      active.forEach((p) => fadeOut(p, 0.25));  // second tap: stop now
-    } else {
-      active.forEach((p) => fadeOut(p));
-    }
+    if (ctx && ctx.state !== "running") ctx.resume();  // iPad can pause audio timing; keep the fade moving
+    active.filter((p) => p.state === "playing").forEach((p) => fadeOut(p));
+    current = null;
     refresh();
-  });
+  }
+  let stopTouched = 0;
+  stopBtn.addEventListener("pointerdown", (e) => { if (e.button === 0) { stopTouched = Date.now(); stopAll(); } });
+  stopBtn.addEventListener("click", () => { if (Date.now() - stopTouched > 600) stopAll(); });  // keyboard / fallback
 
   function setState(p, s) {
     p.state = s;
@@ -389,7 +392,7 @@ input[type=range] { width: clamp(90px, 14vw, 170px); accent-color: var(--ink); }
   function refresh() {
     const active = [...pads.values()].filter((p) => p.state !== "idle");
     stopBtn.classList.toggle("live", active.length > 0);
-    stopHint.textContent = active.length && active.every((p) => p.state === "fading") ? "tap again to stop now" : "";
+    stopHint.textContent = active.length && active.every((p) => p.state === "fading") ? "fading out…" : "";
     if (!active.length) keepAwake(false);
   }
 
